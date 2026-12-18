@@ -158,8 +158,16 @@ test.describe('5.5 / Fable 5.2 content currency', () => {
     expect(opus.fastMode.inputPrice).toBe(8);
     expect(opus.fastMode.outputPrice).toBe(40);
     expect(opus.fastMode.unavailableOn).toEqual(
-      expect.arrayContaining(['Batch API'])
+      expect.arrayContaining([
+        'Batch API',
+        'Priority Tier',
+        'Amazon Bedrock',
+        'Claude Platform on AWS',
+        'Google Cloud (Google managed)'
+      ])
     );
+    expect(opus.fastMode.availableOn).toContain('Managed Agents');
+    expect(opus.fastMode.availableOn).toContain('claude-opus-5-5-fast');
     // Fast-mode exclusions must not leak into normal model availability.
     expect(opus.availability).toContain('Amazon Bedrock');
     expect(opus.availability).toContain('Google Cloud');
@@ -241,6 +249,9 @@ test.describe('5.5 / Fable 5.2 content currency', () => {
     await expect(benchmarks).toContainText('Anthropic-reported');
     await expect(benchmarks).toContainText('CursorBench 4.0');
     await expect(benchmarks).toContainText('52.5%');
+    await expect(benchmarks).toContainText('66.4%');
+    await expect(benchmarks).toContainText('57.8%');
+    await expect(benchmarks).toContainText('40.0%');
     await expect(benchmarks).toContainText('ARC-AGI-3');
     await expect(benchmarks).toContainText('ARC Prize-verified');
     await expect(benchmarks).toContainText('30.2%');
@@ -398,5 +409,37 @@ test.describe('5.5 / Fable 5.2 content currency', () => {
     await expect(page.locator('#managed-agents')).toContainText('/mnt/memory/');
     await expect(page.locator('#webapp')).toContainText('February 1, 2027');
     await expect(page.locator('#security')).toContainText('Code Mode');
+  });
+
+  test('independent audit fixes: exact benchmarks, fast-mode scope, Sonnet exceptions, tiered cache', async ({ page }) => {
+    const facts = await page.evaluate(() => window.MODEL_FACTS);
+    // Sonnet 5.5 exceptions cite the migration guide and teach between_tools.
+    expect(facts.sonnet.sources).toContain('sonnet55Migration');
+    expect(facts.sonnet.featureExceptions.join(' | ')).toContain('between_tools');
+    expect(facts.sonnet.featureExceptions.join(' | ')).toContain('400 at xhigh/max');
+    expect(facts.sonnet.featureExceptionsNote).toContain('Legacy');
+    expect(facts.haiku.featureExceptions.join(' | ')).toContain('Priority Tier');
+    // Fable/Mythos thinking cannot be disabled, like Opus.
+    expect(facts.fable.featureExceptions.join(' | ')).toContain('Thinking cannot be disabled');
+    expect(facts.mythos.featureExceptions.join(' | ')).toContain('Thinking cannot be disabled');
+    // Fast-mode platform scoping per model.
+    expect(facts.fable.fastMode.unavailableOn).toEqual(
+      expect.arrayContaining(['Batch API', 'Priority Tier', 'Managed Agents', 'Amazon Bedrock', 'Claude Platform on AWS'])
+    );
+    expect(facts.mythos.fastMode.unavailableOn).toContain('Managed Agents');
+    expect(facts.opus.fastMode.availableOn).toContain('Claude Code via usage credits');
+
+    const lesson = page.locator('#whats-new');
+    await expect(lesson).toContainText('between_tools');
+    await expect(lesson).toContainText('no longer available for purchase');
+    await expect(page.locator('#api-sdk')).toContainText('capabilities.thinking.types.between_tools.supported');
+    await expect(page.locator('#api-sdk')).toContainText('customer-managed encryption keys');
+    await expect(page.locator('#cost')).toContainText('not available on Amazon Bedrock, Microsoft Foundry, or Claude Platform on AWS');
+    await expect(page.locator('#managed-agents')).toContainText('never widen');
+
+    // Haiku 5.5 over-100K cache read ($0.05/MTok) and batch ($0.25 / $1.25) render in #models.
+    const cacheTable = page.locator('#models table').filter({ hasText: '$0.20 / MTok' });
+    await expect(cacheTable).toContainText('over 100K batch $0.25 / $1.25');
+    await expect(cacheTable).toContainText('cache read $0.05 / MTok');
   });
 });

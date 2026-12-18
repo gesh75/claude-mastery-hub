@@ -440,4 +440,16 @@ test.describe('model registry rendering', () => {
     }
     expect(failed, 'check-citations must reject an unknown model field').toBe(true);
   });
+
+  test('Sonnet between_tools exception, Haiku Priority exception, and Fable fast mode render from MODEL_FACTS', async ({ page }) => {
+    const sonnetCell = page.locator('[data-model-fact="sonnet.featureExceptions"]');
+    await expect(sonnetCell).toContainText('between_tools');
+    await expect(sonnetCell).toContainText('three exceptions');
+    await expect(page.locator('[data-model-fact="haiku.featureExceptions"]')).toContainText('Legacy Priority Tier');
+    const fableFast = page.locator('[data-model-fact="fable.fastMode"]');
+    await expect(fableFast).toContainText('$16 input / $80 output per MTok');
+    await expect(fableFast).toContainText('Managed Agents');
+    await expect(page.locator('[data-model-fact="mythos.fastMode"]')).toContainText('Managed Agents');
+    await expect(page.locator('[data-model-fact="fable.featureExceptions"]')).toContainText('three exceptions');
+  });
 });

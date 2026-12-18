@@ -39,7 +39,8 @@ were `2026-08-09` (stale).
 | Haiku 5.5 tiered: ≤100K prompt $0.10/$0.50 (5m $0.125, 1h $0.20, read $0.01, Batch $0.05/$0.25); >100K $0.50/$2.50 (5m $0.625, 1h $1, read $0.05, Batch $0.25/$1.25), per-request, counts cache tokens | Verified | pricing page |
 | Sonnet 4.5 retired Nov 30 2026 → Sonnet 5.5 | Verified | platform.claude.com/docs/en/about-claude/model-deprecations |
 | Opus 4.5 deprecated Nov 23 2026, retires Jan 22 2027 → Opus 5.5 | Verified | model-deprecations |
-| Models API `line`/`capabilities`; plan API credits; Ultra details | Unable to verify — omitted | — |
+| Models API `line` and `capabilities.thinking.types` (`disabled`/`between_tools`) | Verified (follow-up) | platform.claude.com/docs/en/models/overview (Using the Models API) |
+| Plan API credits; Ultra tier details | Unable to verify — omitted | — |
 | Opus 5.5 CursorBench 52.5% at default medium vs Fable 5.1 max 51.8%, Opus 5 max 46.6%, GPT-5.6 Sol 41.7% | Verified | www.anthropic.com/claude-opus-5-5 |
 | Opus 5.5 Terminal-Bench 4.0 at xhigh matches GPT-6 Astra (high) ~40% cost; SE ±2.6 | Verified | www.anthropic.com/claude-opus-5-5 |
 | Opus 5.5 AutomationBench (Zapier, no fallback, safeguards=failures) outscores Opus 5/GPT-5.6 Sol at every effort | Verified (qualitative) | www.anthropic.com/claude-opus-5-5 |
@@ -80,7 +81,8 @@ were `2026-08-09` (stale).
 | Self-hosted sandboxes: `self_hosted` queue, environment worker, prebuilt workers (ant/Python/TS/Go), memory sync to `/mnt/memory/` not a live mount | Verified | platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes; managed-agents/memory |
 | Self-hosted Managed Agents (whole service, Helm, Compose dev-only) | Verified | platform.claude.com/docs/en/managed-agents/self-hosted |
 | `web_search`/`web_fetch` `allowed_domains`/`blocked_domains`; tools run on Anthropic servers | Verified | platform.claude.com/docs/en/managed-agents/tools-web-restrictions |
-| Subagent domain intersection/union; 1000-agent dynamic workflows re-check; permission policies; Terraform/Bedrock betas; Console redesign | Unable to verify individually — omitted | — |
+| Multiagent web-tool domain combination (`allowed_domains` intersect, `blocked_domains` union) | Verified (follow-up) | platform.claude.com/docs/en/managed-agents/tools-web-restrictions (settings combine table) |
+| 1000-agent dynamic workflows re-check; permission policies; Terraform/Bedrock betas; Console redesign | Unable to verify individually — omitted | — |
 | Unified Claude (Chat+Cowork), default-on Nov/Dec 2026, Team separate experience deprecated Feb 1 2027 | Verified | claude.com/changelog/unified-claude-team-plans |
 | Cowork task migration; Duet; Sheets etc GA; Model Router; Smart Reports; MCP Tunnels GA | Unable to verify — omitted | — |
 | Existing 12 `MANAGED_AGENT_FACTS` entries | Sources still resolve; entries retained, date bumped, 2 added. Not individually re-certified beyond source resolution | existing managedAgents* sources |
@@ -93,3 +95,38 @@ were `2026-08-09` (stale).
    forced tool choice, Priority Tier stated.
 3. Benchmark numbers published only where launch text states them (CursorBench
    numeric; Terminal-Bench conditions; AutomationBench qualitative).
+
+## Independent audit follow-up fixes (2026-12-17, same branch)
+
+Re-verified against the plain HTML table on
+`https://www.anthropic.com/claude-opus-5-5` and the fast-mode, Sonnet 5.5
+migration, service-tier, multiagent, and models-overview pages:
+
+- Terminal-Bench 4.0 exact scores now published (Opus 5.5 66.4% at `xhigh`
+  vs GPT-6 Astra 57.9%, Fable 5.1 55.8%, Opus 5 52.3%); the ~40%-of-cost and
+  ~1/5-of-cost statements are accuracy-vs-cost-curve claims, now separated.
+- CursorBench 4.0: 57.8% at `max` and 52.5% at default (`medium`) both published.
+- AutomationBench: Zapier 40.0% (no fallbacks) vs Opus 5 26.9%, GPT-5.6 Sol
+  28.8%, GPT-6 Astra 41.4% (public leaderboard); no-fallback limitation kept.
+- Fast mode: per-model platform tables corrected (Opus 5.5 adds Managed
+  Agents and Claude Code usage credits; not on Google-managed, Bedrock,
+  Platform on AWS, Batch, or Priority Tier. Fable/Mythos 5.2 fast mode is
+  not in Managed Agents. Claude Code `/fast` excludes Bedrock, Foundry,
+  and Platform on AWS).
+- Sonnet 5.5 `featureExceptions` added with the migration-guide citation:
+  `disabled` 400, `between_tools` at low/medium/high (400 at xhigh/max),
+  forced tool choice 400, Legacy Priority Tier unsupported.
+- Priority Tier is Legacy (existing commitments only, no longer for
+  purchase) and unsupported across the 5.x models, including Haiku 5.5.
+- Fable/Mythos 5.2: thinking-disabled 400 added; CMEK structured-outputs
+  restriction taught in `#api-sdk`.
+- Managed Agents: `multiagentRosterCap` note now `subagents.predefined_agents`
+  (workflows list capped separately; inline agents on by default);
+  `threadCap` note now exempts advisor **and** workflow run threads.
+  Remaining entries re-verified 2026-12-17 (beta headers, `cloud`, budget
+  `limit`, 500-skill cap, 3 webhook attempts, session statuses,
+  `parent_thread_id`); two corrections found and fixed: Skills API is GA
+  (`skills-2025-10-02` legacy/optional) and vaults gained the `wag`
+  credential type.
+- `modelsOverview` source URL canonicalised to
+  `https://platform.claude.com/docs/en/models/overview`.

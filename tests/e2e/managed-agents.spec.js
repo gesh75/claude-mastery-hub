@@ -283,11 +283,12 @@ test.describe('managed agents', () => {
     await expect(section).toContainText('Cloud sandboxes only');
   });
 
-  test('attached skills are capped, and the custom-skill beta header is a different one', async ({ page }) => {
+  test('attached skills are capped, and the Skills API needs no beta header', async ({ page }) => {
     const section = page.locator('#managed-agents');
     await expect(section.locator('[data-ma-fact="skillsCap"]')).toHaveText('500');
-    await expect(section.locator('[data-ma-fact="skillsBetaHeader"]')).toHaveText('skills-2025-10-02');
-    await expect(section).toContainText('not the general Managed Agents one');
+    await expect(section.locator('[data-ma-fact="skillsBetaHeader"]')).toHaveText('none required (Skills API is GA)');
+    await expect(section).toContainText('legacy');
+    await expect(section).toContainText('optional');
   });
 
   test('session budgets are a hard dollar cap, attachable only at session creation', async ({ page }) => {
@@ -347,7 +348,7 @@ test.describe('managed agents', () => {
     const section = page.locator('#managed-agents');
     await expect(section).toContainText('workspace-scoped');
     await expect(section.locator('[data-ma-fact="vaultCredentialTypes"]')).toHaveText(
-      'mcp_oauth, static_bearer, environment_variable'
+      'mcp_oauth, static_bearer, wag, environment_variable'
     );
     await expect(section).toContainText('at egress');
     await expect(section).toContainText('without a restart');
@@ -369,14 +370,20 @@ test.describe('managed agents', () => {
       multiagentRosterCap: '20',
       threadCap: '25',
       sessionBudgetType: 'limit',
-      skillsBetaHeader: 'skills-2025-10-02',
+      skillsBetaHeader: 'none required (Skills API is GA)',
       skillsCap: '500',
       webhookMaxRetries: '3',
-      vaultCredentialTypes: 'mcp_oauth, static_bearer, environment_variable',
+      vaultCredentialTypes: 'mcp_oauth, static_bearer, wag, environment_variable',
       sessionStatuses: 'idle, running, rescheduling, terminated',
       selfHostedSandboxWorker: 'Environment worker',
       webToolDomainFiltering: 'allowed_domains / blocked_domains'
     };
+    // Corrected notes (independent audit): roster field renamed, both thread
+    // kinds exempt; vault gained the wag credential type (verified above).
+    expect(facts.multiagentRosterCap.note).toContain('subagents.predefined_agents');
+    expect(facts.multiagentRosterCap.note).toContain('workflows.predefined_agents');
+    expect(facts.threadCap.note).toContain('workflow run threads are exempt');
+    expect(facts.vaultCredentialTypes.note).toContain('wag');
     for (const [key, value] of Object.entries(expected)) {
       expect(facts[key], `${key} must exist`).toBeTruthy();
       expect(facts[key].value, `${key} value`).toBe(value);

@@ -13,7 +13,7 @@
 | Last merged PR | [#44](https://github.com/gesh75/claude-mastery-hub/pull/44) — gap scan + three CI pins |
 | Open PRs | none yet — December 2026 currency pass is on `currency/dec-2026-update`, pending PR |
 | Latest CI on `main` | run [`33033238342`](https://github.com/gesh75/claude-mastery-hub/actions/runs/33033238342) — workflow `CI`, check `Quality gate`, event `push`, **success** |
-| Tests | **181** — content-currency 16 · p0-responsive-navigation 16 · roadmap-dashboard 9 · persisted-state 20 · practice-lab-validation 21 · gate-hardening 13 · content-counts 5 · model-registry-rendering 12 · workflow-orchestration 8 · managed-agents 30 · evals 19 · context-engineering 12 |
+| Tests | **183** — content-currency 17 · p0-responsive-navigation 16 · roadmap-dashboard 9 · persisted-state 20 · practice-lab-validation 21 · gate-hardening 13 · content-counts 5 · model-registry-rendering 13 · workflow-orchestration 8 · managed-agents 30 · evals 19 · context-engineering 12 |
 | Branch protection | **active and verified** on `main` (see below) |
 | Deployment | GitHub Pages serving `main`, live page byte-identical to the repo |
 | Unresolved Critical/Important | none |
