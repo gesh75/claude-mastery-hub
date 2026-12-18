@@ -6,14 +6,14 @@
 
 | Field | Value |
 | --- | --- |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-18 |
 | Repository | [`gesh75/claude-mastery-hub`](https://github.com/gesh75/claude-mastery-hub) |
 | Local path | `/Users/georgigaydarov/Projects/claude-mastery-hub` |
-| Branch | `currency/dec-2026-update` |
-| Last merged PR | [#44](https://github.com/gesh75/claude-mastery-hub/pull/44) — gap scan + three CI pins |
-| Open PRs | none yet — December 2026 currency pass is on `currency/dec-2026-update`, pending PR |
-| Latest CI on `main` | run [`33033238342`](https://github.com/gesh75/claude-mastery-hub/actions/runs/33033238342) — workflow `CI`, check `Quality gate`, event `push`, **success** |
-| Tests | **183** — content-currency 17 · p0-responsive-navigation 16 · roadmap-dashboard 9 · persisted-state 20 · practice-lab-validation 21 · gate-hardening 13 · content-counts 5 · model-registry-rendering 13 · workflow-orchestration 8 · managed-agents 30 · evals 19 · context-engineering 12 |
+| Branch | `fix/dec-2026-cleanup` |
+| Last merged PR | [#46](https://github.com/gesh75/claude-mastery-hub/pull/46) — December 2026 currency refresh |
+| Open PRs | none yet — stale-reference cleanup is on `fix/dec-2026-cleanup`, pending PR |
+| Latest CI on `main` | run [`50325997245`](https://github.com/gesh75/claude-mastery-hub/actions/runs/50325997245) — workflow `CI`, check `Quality gate`, event `push`, **success** |
+| Tests | **184** — content-currency 18 · p0-responsive-navigation 16 · roadmap-dashboard 9 · persisted-state 20 · practice-lab-validation 21 · gate-hardening 13 · content-counts 5 · model-registry-rendering 13 · workflow-orchestration 8 · managed-agents 30 · evals 19 · context-engineering 12 |
 | Branch protection | **active and verified** on `main` (see below) |
 | Deployment | GitHub Pages serving `main`, live page byte-identical to the repo |
 | Unresolved Critical/Important | none |
@@ -91,6 +91,7 @@ Artifacts upload **only on failure** (7-day retention).
 | #42 | Buildkite first-parent diff range | merged `62b392d` |
 | #43 | Buildkite incomplete push payload | merged `b4f7af6` |
 | #44 | Gap scan + three CI pins | merged `6a89bcc` |
+| #46 | December 2026 currency refresh (5.5/Fable 5.2, API 2026-10-21, Code Mode) | merged `a0d5353` |
 
 ## Deferred
 
@@ -100,8 +101,8 @@ Carried in `PROJECT_ROADMAP.md`; recorded here too so neither file undercounts.
 
 ## Next action
 
-**Open and merge the December 2026 currency PR** (`currency/dec-2026-update`),
-then confirm the Pages deploy against the squash commit. After that, re-verify
+**Open and merge the stale-reference cleanup PR** (`fix/dec-2026-cleanup`),
+then confirm the Pages deploy against its squash commit. After that, re-verify
 `MODEL_FACTS` within 14 days of 2026-12-17 (`docs/CONTENT_CURRENCY_POLICY.md`
 cadence); see `docs/audits/CONTENT_INVENTORY_2026-12-17.md` for the claims
 marked Unable to verify that still need a primary source before publishing.
