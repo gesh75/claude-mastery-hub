@@ -94,6 +94,42 @@
             "priceNote": {
               "type": "string"
             },
+            "cacheReadMultiplier": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cacheReadPrice": {
+              "type": "number",
+              "minimum": 0
+            },
+            "batchInputPrice": {
+              "type": "number",
+              "minimum": 0
+            },
+            "batchOutputPrice": {
+              "type": "number",
+              "minimum": 0
+            },
+            "defaultEffort": {
+              "type": "string",
+              "minLength": 1
+            },
+            "retentionNote": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tierThresholdTokens": {
+              "type": "number",
+              "minimum": 0
+            },
+            "overThresholdInputPrice": {
+              "type": "number",
+              "minimum": 0
+            },
+            "overThresholdOutputPrice": {
+              "type": "number",
+              "minimum": 0
+            },
             "context": {
               "type": "string"
             },
@@ -179,6 +215,10 @@
           "dependencies": {
             "featureExceptions": [
               "featureExceptionsNote"
+            ],
+            "overThresholdInputPrice": [
+              "overThresholdOutputPrice",
+              "tierThresholdTokens"
             ]
           }
         }

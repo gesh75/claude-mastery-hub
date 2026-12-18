@@ -84,7 +84,7 @@ const CATALOGUE = [
   {
     id: 'M-04',
     what: 'A verification date is an impossible calendar date',
-    ops: [{ path: 'index.html', find: "var WORKFLOW_FACTS_VERIFIED_AT='2026-08-09'", replace: "var WORKFLOW_FACTS_VERIFIED_AT='2026-02-31'", count: 1 }],
+    ops: [{ path: 'index.html', find: "var WORKFLOW_FACTS_VERIFIED_AT='2026-12-17'", replace: "var WORKFLOW_FACTS_VERIFIED_AT='2026-02-31'", count: 1 }],
     killer: { kind: 'script', cmd: ['node', 'scripts/check-citations.mjs'] }
   },
   {
@@ -126,7 +126,7 @@ const CATALOGUE = [
   {
     id: 'M-11',
     what: 'A model fact loses the registry rendering that feeds the DOM',
-    ops: [{ path: 'index.html', find: "availabilityNote:'Opus 4.8 remains available',", replace: '', count: 1 }],
+    ops: [{ path: 'index.html', find: "availabilityNote:'Opus 5 remains available as a prior generation',", replace: '', count: 1 }],
     killer: { kind: 'playwright', spec: 'tests/e2e/model-registry-rendering.spec.js' }
   }
 ];
