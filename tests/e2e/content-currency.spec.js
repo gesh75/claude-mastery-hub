@@ -375,7 +375,7 @@ test.describe('5.5 / Fable 5.2 content currency', () => {
     expect(facts.sonnet.priceNote).toBeUndefined();
     expect(facts.sonnet.standardInputPrice).toBeUndefined();
     const models = page.locator('#models');
-    await expect(models).toContainText('over 100K');
+    await expect(models).toContainText('over 100,000');
     await expect(models).toContainText('0.025x');
     await expect(page.locator('[data-model-fact="fable.retentionNote"]')).toContainText('Legacy ZDR');
     const indexHtml = await readFile(new URL('index.html', ROOT), 'utf8');
@@ -439,7 +439,7 @@ test.describe('5.5 / Fable 5.2 content currency', () => {
 
     // Haiku 5.5 over-100K cache read ($0.05/MTok) and batch ($0.25 / $1.25) render in #models.
     const cacheTable = page.locator('#models table').filter({ hasText: '$0.20 / MTok' });
-    await expect(cacheTable).toContainText('over 100K batch $0.25 / $1.25');
+    await expect(cacheTable).toContainText('over 100,000 batch $0.25 / $1.25');
     await expect(cacheTable).toContainText('cache read $0.05 / MTok');
   });
 });

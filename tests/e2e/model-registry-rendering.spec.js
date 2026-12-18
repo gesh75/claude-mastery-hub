@@ -415,7 +415,9 @@ test.describe('model registry rendering', () => {
     expect(facts.haiku.overThresholdOutputPrice).toBe(2.5);
     expect(facts.fable.cacheReadPrice).toBe(0.2);
     const models = page.locator('#models');
-    await expect(models).toContainText('$0.50 / $2.50 over 100K');
+    await expect(models).toContainText('$0.50 / $2.50 over 100,000');
+    // The tier label is derived from tierThresholdTokens, not a hardcoded 100K literal.
+    await expect(models).not.toContainText('up to 100K prompt tokens');
     await expect(models).toContainText('default effort medium');
     await expect(models).toContainText('default effort high');
     await expect(models).toContainText('0.025x');
