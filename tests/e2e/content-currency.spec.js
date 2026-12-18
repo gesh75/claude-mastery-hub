@@ -442,4 +442,31 @@ test.describe('5.5 / Fable 5.2 content currency', () => {
     await expect(cacheTable).toContainText('over 100,000 batch $0.25 / $1.25');
     await expect(cacheTable).toContainText('cache read $0.05 / MTok');
   });
+
+  test('Dec 2026 cleanup: no stale cheatsheet caption, SVG labels, or subagent prices', async ({ page }) => {
+    // #cheatsheet caption renders the registry date; the retired Sonnet 5
+    // introductory-price note must never come back.
+    const cheat = page.locator('#cheatsheet');
+    await expect(cheat).not.toContainText('July 28, 2026');
+    await expect(cheat).not.toContainText('temporary introductory price');
+    await expect(cheat.locator('[data-model-fact="verifiedAt"]')).toHaveText('December 17, 2026');
+    await expect(cheat).toContainText('over 100,000 prompt tokens');
+    await expect(cheat).toContainText('restricted to verified organizations');
+
+    // #models routing SVG: current tier names and Fable pricing only.
+    const svgText = await page.evaluate(() => {
+      const svg = document.querySelector('#models svg[aria-label*="four model lanes"]');
+      return svg ? [...svg.querySelectorAll('text')].map((t) => t.textContent).join(' ') : '';
+    });
+    expect(svgText).toMatch(/Sonnet 5\.5/);
+    expect(svgText).not.toMatch(/Sonnet 5(?!\.5)/);
+    expect(svgText).not.toContain('$10/$50');
+    expect(svgText).toContain('$8/$40');
+
+    // #subagents routing table: current Haiku tier and full Opus 5.5 id.
+    const sub = page.locator('#subagents');
+    await expect(sub).not.toContainText('$1/$5');
+    await expect(sub).toContainText('claude-opus-5-5');
+    await expect(sub).toContainText('from $0.10/$0.50 per MTok');
+  });
 });
