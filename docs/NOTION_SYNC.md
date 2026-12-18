@@ -66,3 +66,15 @@ deferred items.
 
 An earlier note here claimed this needed interactive auth and could not be done
 headless. That was wrong -- the connector was already authenticated.
+
+## Divergence recorded 2026-12-17 (NOT yet pushed to Notion)
+
+The 2026-08-10 reconciliation appended above is the last Notion sync. Since
+then PRs #40–#44 merged (mutation harness, CI pins, gap scan) and the
+December 2026 currency pass is in progress on `currency/dec-2026-update`.
+Notion has not been re-synced for either. Reality on the branch:
+**181** tests (baseline in `scripts/expected-tests.json`), last merged PR
+**#44**, sections/diagrams/Lab unchanged at 43 tracked / 24 / 25.
+`docs/CURRENT_STATE.md` remains authoritative for repository facts; append
+to Notion (do not overwrite the 2026-07-30 / 2026-08-10 record) once the
+December pass merges.

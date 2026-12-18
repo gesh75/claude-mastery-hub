@@ -84,10 +84,18 @@ The gate is built so that a green run cannot be vacuous:
 | [#37](https://github.com/gesh75/claude-mastery-hub/pull/37) | Nav-icon a11y | `9b72fda` |
 | [#38](https://github.com/gesh75/claude-mastery-hub/pull/38) | Record reconciliation | `851f4eb` |
 | [#39](https://github.com/gesh75/claude-mastery-hub/pull/39) | Post-merge reconciliation closeout | `8881d8b` |
+| [#40](https://github.com/gesh75/claude-mastery-hub/pull/40) | Mutation harness, out-of-band and exception-free | `47e9ef1` |
+| [#41](https://github.com/gesh75/claude-mastery-hub/pull/41) | upload-artifact pin for Buildkite | `8c42e9f` |
+| [#42](https://github.com/gesh75/claude-mastery-hub/pull/42) | Buildkite first-parent diff range | `62b392d` |
+| [#43](https://github.com/gesh75/claude-mastery-hub/pull/43) | Buildkite incomplete push payload | `b4f7af6` |
+| [#44](https://github.com/gesh75/claude-mastery-hub/pull/44) | Gap scan + three CI pins | `6a89bcc` |
 
 ### In progress
 
-Nothing. All planned milestones are merged and production-verified.
+**December 2026 currency pass** on branch `currency/dec-2026-update`:
+5.5/Fable 5.2 model lineup, API `2026-10-21` and major SDKs, Code Mode,
+self-hosted Managed Agents sandboxes, and governance reconciliation.
+Claim inventory: `docs/audits/CONTENT_INVENTORY_2026-12-17.md`. Pending PR merge.
 
 ### Deferred
 

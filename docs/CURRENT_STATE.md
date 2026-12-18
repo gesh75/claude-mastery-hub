@@ -6,14 +6,14 @@
 
 | Field | Value |
 | --- | --- |
-| Last updated | 2026-09-05 |
+| Last updated | 2026-12-17 |
 | Repository | [`gesh75/claude-mastery-hub`](https://github.com/gesh75/claude-mastery-hub) |
 | Local path | `/Users/georgigaydarov/Projects/claude-mastery-hub` |
-| Branch | `cursor/gap-scan-claude-mastery-hub-1872` |
-| Last merged PR | [#43](https://github.com/gesh75/claude-mastery-hub/pull/43) — Buildkite incomplete push payload |
-| Open PRs | [#44](https://github.com/gesh75/claude-mastery-hub/pull/44) — gap scan + three CI pins |
+| Branch | `currency/dec-2026-update` |
+| Last merged PR | [#44](https://github.com/gesh75/claude-mastery-hub/pull/44) — gap scan + three CI pins |
+| Open PRs | none yet — December 2026 currency pass is on `currency/dec-2026-update`, pending PR |
 | Latest CI on `main` | run [`33033238342`](https://github.com/gesh75/claude-mastery-hub/actions/runs/33033238342) — workflow `CI`, check `Quality gate`, event `push`, **success** |
-| Tests | **176** — content-currency 13 · p0-responsive-navigation 16 · roadmap-dashboard 9 · persisted-state 20 · practice-lab-validation 21 · gate-hardening 13 · content-counts 5 · model-registry-rendering 10 · workflow-orchestration 8 · managed-agents 30 · evals 19 · context-engineering 12 |
+| Tests | **183** — content-currency 17 · p0-responsive-navigation 16 · roadmap-dashboard 9 · persisted-state 20 · practice-lab-validation 21 · gate-hardening 13 · content-counts 5 · model-registry-rendering 13 · workflow-orchestration 8 · managed-agents 30 · evals 19 · context-engineering 12 |
 | Branch protection | **active and verified** on `main` (see below) |
 | Deployment | GitHub Pages serving `main`, live page byte-identical to the repo |
 | Unresolved Critical/Important | none |
@@ -86,6 +86,11 @@ Artifacts upload **only on failure** (7-day retention).
 | #24 | Personal email removed from public docs | merged `36df225` |
 | #27 | MIT LICENSE added | merged `70bfd68` |
 | #28 | Model registry rendering + citation gate | merged `fe53eb6` |
+| #40 | Mutation harness (out-of-band, no exceptions) | merged `47e9ef1` |
+| #41 | upload-artifact pin for Buildkite | merged `8c42e9f` |
+| #42 | Buildkite first-parent diff range | merged `62b392d` |
+| #43 | Buildkite incomplete push payload | merged `b4f7af6` |
+| #44 | Gap scan + three CI pins | merged `6a89bcc` |
 
 ## Deferred
 
@@ -95,13 +100,16 @@ Carried in `PROJECT_ROADMAP.md`; recorded here too so neither file undercounts.
 
 ## Next action
 
-**After this PR merges:** re-verify `MODEL_FACTS` against primary sources and
-bump `MODEL_FACTS_VERIFIED_AT` (2026-07-28 — 39 days past the 30-day review-due
-threshold on 2026-09-05). See `GAP_ANALYSIS.md` P1-2.
+**Open and merge the December 2026 currency PR** (`currency/dec-2026-update`),
+then confirm the Pages deploy against the squash commit. After that, re-verify
+`MODEL_FACTS` within 14 days of 2026-12-17 (`docs/CONTENT_CURRENCY_POLICY.md`
+cadence); see `docs/audits/CONTENT_INVENTORY_2026-12-17.md` for the claims
+marked Unable to verify that still need a primary source before publishing.
 
 Do not inherit a section, diagram, Lab or test count from any document; derive it
 at branch time, and exclude the dated `#changelog` block from every count guard
 (`DECISION_LOG.md`, 2026-08-09).
 
-The Notion page was last appended 2026-08-10 through the MCP connector, so the
-#13–#19 record survives. It has not been re-synced for #20–#43.
+The Notion page was last appended 2026-08-10 through the MCP connector.
+It has not been re-synced for #40–#44 or the December 2026 currency pass;
+see the divergence note in `docs/NOTION_SYNC.md`.

@@ -7,6 +7,27 @@ production was confirmed — so a claim here can always be re-checked.
 
 ---
 
+## 2026-12-17 — December 2026 currency pass (branch, pending PR)
+
+**Branch** `currency/dec-2026-update` (from `origin/main` `6a89bcc`)
+
+Model lineup refreshed to Fable 5.2 / Mythos 5.2, Opus 5.5, Sonnet 5.5, and
+tiered Haiku 5.5 in the registry, renderer, prose, quizzes, exam, and README;
+schema extended for cache-read multipliers/prices, batch prices, default
+effort, retention notes, and Haiku's over-100K tier (`additionalProperties:
+false` preserved, every new field rendered). API guidance moved to
+`2026-10-21` (sampling parameters rejected, `Authorization: Bearer`, Apache
+2.0 SDKs, removed `compactionControl`). Code Mode (with its outside-the-
+sandbox caveat), `/skill-doctor`, `claude plugin eval`, Claude Ship,
+self-hosted Managed Agents sandboxes, web-tool domain filtering, and Unified
+Claude taught where a primary source verified them; everything else is
+recorded as Unable to verify in
+`docs/audits/CONTENT_INVENTORY_2026-12-17.md` and omitted. Verification
+dates bumped to 2026-12-17 (mutation anchors M-04/M-11 updated in the same
+change); test baseline raised to 181.
+
+---
+
 ## 2026-07-30 — PR #19: Practice Lab validation
 
 **Merge** `dc206273eb92ee8ae9e4b95434357039dbf4b01c`
