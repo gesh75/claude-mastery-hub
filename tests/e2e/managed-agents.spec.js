@@ -164,7 +164,7 @@ test.describe('managed agents', () => {
     const stamps = section.locator('[data-ma-fact="verifiedAt"]');
     expect(await stamps.count()).toBeGreaterThan(0);
     for (let i = 0; i < (await stamps.count()); i += 1) {
-      await expect(stamps.nth(i)).toHaveText('August 9, 2026');
+      await expect(stamps.nth(i)).toHaveText('December 17, 2026');
     }
   });
 
@@ -363,7 +363,7 @@ test.describe('managed agents', () => {
     await expect(section).toContainText('independent and unaffected');
   });
 
-  test('eight new managed-agents facts extend the registry with provenance and citations', async ({ page }) => {
+  test('ten added managed-agents facts extend the registry with provenance and citations', async ({ page }) => {
     const facts = await page.evaluate(() => window.MANAGED_AGENT_FACTS);
     const expected = {
       multiagentRosterCap: '20',
@@ -373,7 +373,9 @@ test.describe('managed agents', () => {
       skillsCap: '500',
       webhookMaxRetries: '3',
       vaultCredentialTypes: 'mcp_oauth, static_bearer, environment_variable',
-      sessionStatuses: 'idle, running, rescheduling, terminated'
+      sessionStatuses: 'idle, running, rescheduling, terminated',
+      selfHostedSandboxWorker: 'Environment worker',
+      webToolDomainFiltering: 'allowed_domains / blocked_domains'
     };
     for (const [key, value] of Object.entries(expected)) {
       expect(facts[key], `${key} must exist`).toBeTruthy();
@@ -393,7 +395,9 @@ test.describe('managed agents', () => {
       '/managed-agents/skills',
       '/managed-agents/webhooks',
       '/managed-agents/vaults',
-      '/managed-agents/session-operations'
+      '/managed-agents/session-operations',
+      '/managed-agents/self-hosted-sandboxes',
+      '/managed-agents/tools-web-restrictions'
     ]) {
       expect(hrefs.some((h) => h && h.endsWith(path)), `${path} must be cited`).toBe(true);
     }

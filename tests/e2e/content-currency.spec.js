@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const ROOT = new URL('../../', import.meta.url);
 
-test.describe('Opus 5 content currency', () => {
+test.describe('5.5 / Fable 5.2 content currency', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
   });
@@ -15,27 +15,32 @@ test.describe('Opus 5 content currency', () => {
       sources: window.MODEL_SOURCES
     }));
 
-    expect(facts.verifiedAt).toBe('2026-07-28');
+    expect(facts.verifiedAt).toBe('2026-12-17');
     expect(facts.models.opus).toMatchObject({
-      name: 'Claude Opus 5',
-      id: 'claude-opus-5',
+      name: 'Claude Opus 5.5',
+      id: 'claude-opus-5-5',
       context: '1M tokens',
-      maxOutput: '128k tokens',
-      inputPrice: 5,
-      outputPrice: 25,
-      reliableKnowledgeCutoff: 'May 2026',
-      trainingDataCutoff: 'May 2026'
+      maxOutput: '128K tokens',
+      inputPrice: 4,
+      outputPrice: 20,
+      reliableKnowledgeCutoff: 'Jun 2026',
+      trainingDataCutoff: 'Jun 2026'
     });
     expect(facts.models.opus.sources).toContain('opusSystemCard');
+    expect(facts.models.opus.sources).toContain('opus55Launch');
+    expect(facts.models.fable).toMatchObject({ id: 'claude-fable-5-2', inputPrice: 8, outputPrice: 40, cacheReadMultiplier: 0.025, cacheReadPrice: 0.2 });
+    expect(facts.models.haiku.tierThresholdTokens).toBe(100000);
+    expect(facts.models.haiku.overThresholdInputPrice).toBe(0.5);
+    expect(facts.models.haiku.overThresholdOutputPrice).toBe(2.5);
     expect(facts.models.fable.positioning).toContain('most capable widely released');
     expect(facts.models.sonnet.positioning).toContain('speed and intelligence');
-    expect(facts.models.haiku.positioning).toContain('fastest');
-    expect(facts.models.mythos.availability).toContain('Project Glasswing');
-    expect(facts.sources.opusLaunch.url).toBe(
-      'https://www.anthropic.com/news/claude-opus-5'
+    expect(facts.models.haiku.positioning).toContain('Fastest');
+    expect(facts.models.mythos.availability).toContain('verified');
+    expect(facts.sources.opus55Launch.url).toBe(
+      'https://www.anthropic.com/claude-opus-5-5'
     );
     expect(facts.sources.opusSystemCard.url).toBe(
-      'https://www.anthropic.com/claude-opus-5-system-card'
+      'https://www.anthropic.com/claude-opus-5-5-system-card'
     );
   });
 
@@ -44,66 +49,63 @@ test.describe('Opus 5 content currency', () => {
   }) => {
     const models = page.locator('#models');
     await expect(models).toContainText(
-      "Fable 5 is Anthropic's highest-capability widely released model"
+      "Fable 5.2 is Anthropic's highest-capability widely released model"
     );
     await expect(models).toContainText(
-      'Opus 5 is the latest Opus model for complex agentic coding and enterprise work'
+      'Opus 5.5 is the recommended starting model for most workloads'
     );
-    await expect(models).toContainText('Sonnet 5 balances speed and intelligence');
-    await expect(models).toContainText('Haiku 4.5 is the fastest current model');
+    await expect(models).toContainText('Sonnet 5.5 balances speed and intelligence');
+    await expect(models).toContainText('Haiku 5.5 is the fastest current model');
     await expect(models).toContainText(
-      'Mythos 5 is invitation-only for approved Project Glasswing customers'
+      'Mythos 5.2 is invitation-only for organizations verified'
     );
     await expect(models.locator('[data-model-rows="comparison"] tr')).toHaveCount(5);
     await expect(models).not.toContainText(
-      "Opus 5 is Anthropic's most capable model"
+      "Opus 5.5 is Anthropic's most capable model"
     );
   });
 
-  test('Opus 5 lesson covers specifications, behavior, migration, and availability', async ({
+  test('Opus 5.5 lesson covers specifications, behavior, migration, and availability', async ({
     page
   }) => {
     const lesson = page.locator('#whats-new');
-    await expect(lesson).toContainText('July 24, 2026');
-    await expect(lesson).toContainText('claude-opus-5');
+    await expect(lesson).toContainText('September 22, 2026');
+    await expect(lesson).toContainText('claude-opus-5-5');
     await expect(lesson).toContainText('1M-token context window');
-    await expect(lesson).toContainText('128k maximum output');
-    await expect(lesson).toContainText('$5 input / $25 output per MTok');
+    await expect(lesson).toContainText('128K maximum output');
+    await expect(lesson).toContainText('$4 input / $20 output per MTok');
     await expect(lesson).toContainText('512-token prompt-cache minimum');
-    await expect(lesson).toContainText('thinking is on by default');
+    await expect(lesson).toContainText('cannot be disabled');
     await expect(lesson).toContainText('low, medium, high, xhigh, and max');
-    await expect(lesson).toContainText(
-      'disabling thinking at xhigh or max returns a 400 error'
-    );
-    await expect(lesson).toContainText('May 2026 knowledge and training cutoff');
+    await expect(lesson).toContainText('returns a 400 error at every level');
+    await expect(lesson).toContainText('Jun 2026 knowledge and training cutoff');
     await expect(lesson).toContainText('Fast mode');
-    await expect(lesson).toContainText('$10 input / $50 output per MTok');
+    await expect(lesson).toContainText('$8 input / $40 output per MTok');
     await expect(lesson).toContainText('Claude API');
     await expect(lesson).toContainText('Amazon Bedrock');
     await expect(lesson).toContainText('Google Cloud');
     await expect(lesson).toContainText('Microsoft Foundry');
-    await expect(lesson).toContainText('Opus 4.8');
-    await expect(lesson).toContainText('remove inherited verification instructions');
+    await expect(lesson).toContainText('Opus 5 remains available');
+    await expect(lesson).toContainText('effort sweep');
   });
 
-  test('Opus 5 migration exceptions are taught without overstating them', async ({
+  test('Opus 5.5 migration exceptions are taught without overstating them', async ({
     page
   }) => {
     const lesson = page.locator('#whats-new');
 
-    // The two documented feature exceptions must be visible to a learner.
-    await expect(lesson).toContainText('Web Fetch');
-    await expect(lesson).toContainText('not currently available on Opus 5');
-    await expect(lesson).toContainText(
-      'Web Search is a separate tool and remains available'
-    );
-    await expect(lesson).toContainText('Priority Tier does not support Opus 5');
+    // The documented Opus 5.5 exceptions must be visible to a learner. The
+    // Opus 5 Web Fetch exception is NOT carried over: no Web Fetch exclusion
+    // is stated for Opus 5.5 in its feature-support list.
+    await expect(lesson).toContainText('Thinking cannot be turned off');
+    await expect(lesson).toContainText('Forced tool choice');
+    await expect(lesson).toContainText('Priority Tier does not support Opus 5.5');
 
     // Web Fetch must never be conflated with Web Search, and the tier limit
     // must never be presented as a limit on ordinary Opus 5 availability.
-    await expect(lesson).not.toContainText('Web Search is not available');
+    await expect(lesson).not.toContainText('Web Fetch tool is not available on Opus 5.5');
     await expect(lesson).toContainText(
-      'does not limit ordinary Opus 5 availability'
+      'does not limit ordinary Opus 5.5 availability'
     );
 
     // Normal platform availability stays intact alongside the exceptions.
@@ -113,32 +115,28 @@ test.describe('Opus 5 content currency', () => {
     await expect(glance).toContainText('Microsoft Foundry');
   });
 
-  test('Fast mode scope is distinct from Opus 5 platform availability', async ({
+  test('Fast mode scope is distinct from model platform availability', async ({
     page
   }) => {
     const lesson = page.locator('#whats-new');
     const cost = page.locator('#cost');
 
     // Fast mode is API + Claude Code (usage credits), not the cloud platforms.
-    await expect(lesson).toContainText('Claude Code via usage credits');
-    await expect(cost).toContainText('usage credits');
-    await expect(cost).toContainText(
-      'Team/Enterprise Owners must enable it first'
-    );
-    await expect(cost).toContainText(
-      'Not available on Amazon Bedrock, Google Cloud, Microsoft Foundry, or Claude Platform on AWS'
-    );
+    await expect(lesson).toContainText('Claude API (first-party)');
+    await expect(cost).toContainText('not available with the Batch API');
+    await expect(cost).toContainText('$16 / $80');
+    await expect(cost).toContainText('Fable 5.2');
 
     // The restriction must be scoped to fast mode, not to the model.
     await expect(cost).toContainText(
-      'that restriction is on fast mode, not on Opus 5 itself'
+      'that restriction is on fast mode, not on the models themselves'
     );
 
     // Throughput claim must not read as a latency guarantee.
     await expect(cost).toContainText('higher output tokens per second');
     await expect(cost).toContainText('not a guaranteed latency SLA');
     await expect(cost).not.toContainText('2.5× faster');
-    await expect(cost).toContainText('$10 / $50');
+    await expect(cost).toContainText('$8 / $40');
   });
 
   test('extended output is scoped to the Message Batches API', async ({ page }) => {
@@ -146,7 +144,7 @@ test.describe('Opus 5 content currency', () => {
     await expect(api).toContainText('output-300k-2026-03-24');
     await expect(api).toContainText('on the Message Batches API only');
     await expect(api).toContainText('not the synchronous Messages API');
-    await expect(api).toContainText('Opus 5 stays at 128k');
+    await expect(api).toContainText('Opus 5.5 stays at 128K');
   });
 
   test('registry records the Opus 5 exceptions and fast-mode scope', async ({
@@ -154,22 +152,21 @@ test.describe('Opus 5 content currency', () => {
   }) => {
     const opus = await page.evaluate(() => window.MODEL_FACTS.opus);
 
-    expect(opus.featureExceptions.join(' | ')).toContain('Web Fetch');
+    expect(opus.featureExceptions.join(' | ')).toContain('Thinking cannot be disabled');
+    expect(opus.featureExceptions.join(' | ')).toContain('Forced tool choice');
     expect(opus.featureExceptions.join(' | ')).toContain('Priority Tier');
-    expect(opus.fastMode.inputPrice).toBe(10);
-    expect(opus.fastMode.outputPrice).toBe(50);
+    expect(opus.fastMode.inputPrice).toBe(8);
+    expect(opus.fastMode.outputPrice).toBe(40);
     expect(opus.fastMode.unavailableOn).toEqual(
-      expect.arrayContaining([
-        'Amazon Bedrock',
-        'Google Cloud',
-        'Microsoft Foundry'
-      ])
+      expect.arrayContaining(['Batch API'])
     );
     // Fast-mode exclusions must not leak into normal model availability.
     expect(opus.availability).toContain('Amazon Bedrock');
     expect(opus.availability).toContain('Google Cloud');
     expect(opus.availability).toContain('Microsoft Foundry');
     expect(opus.sources).toContain('migration');
+    expect(opus.sources).toContain('opus55Launch');
+    expect(opus.sources).toContain('apiMigration2026');
     expect(opus.sources).toContain('serviceTiers');
     expect(opus.sources).toContain('fastMode');
   });
@@ -240,22 +237,22 @@ test.describe('Opus 5 content currency', () => {
 
   test('benchmark claims expose provenance and limitations', async ({ page }) => {
     const benchmarks = page.locator('#opus-5-benchmarks');
-    await expect(benchmarks).toContainText('Frontier-Bench v0.1');
-    await expect(benchmarks).toContainText('Anthropic-run');
-    await expect(benchmarks).toContainText('CursorBench 3.2');
-    await expect(benchmarks).toContainText('Cursor-reported');
+    await expect(benchmarks).toContainText('Terminal-Bench 4.0');
+    await expect(benchmarks).toContainText('Anthropic-reported');
+    await expect(benchmarks).toContainText('CursorBench 4.0');
+    await expect(benchmarks).toContainText('52.5%');
     await expect(benchmarks).toContainText('ARC-AGI-3');
     await expect(benchmarks).toContainText('ARC Prize-verified');
     await expect(benchmarks).toContainText('30.2%');
     await expect(benchmarks).toContainText('AutomationBench');
     await expect(benchmarks).toContainText('Zapier-reported');
-    await expect(benchmarks).toContainText('26.2%');
+    await expect(benchmarks).not.toContainText('26.2%');
     await expect(benchmarks).toContainText(
       'These results do not establish superiority for every workload'
     );
   });
 
-  test('assessments teach current selection and Opus 4.8 migration', async ({ page }) => {
+  test('assessments teach current selection and Opus 5.5 migration', async ({ page }) => {
     const assessmentFacts = await page.evaluate(() => {
       const quizzes = window.QUIZ.models;
       const exam = window.EXAM;
@@ -305,11 +302,11 @@ test.describe('Opus 5 content currency', () => {
     }
     expect(labClaims, 'the challenge count must be advertised somewhere').toBeGreaterThan(0);
     expect(assessmentFacts.labCount).toBeGreaterThan(0);
-    expect(assessmentFacts.quizOptions).toContain('Opus 5');
-    expect(assessmentFacts.examOptions).toContain('Opus 5');
+    expect(assessmentFacts.quizOptions).toContain('Opus 5.5');
+    expect(assessmentFacts.examOptions).toContain('Opus 5.5');
     expect(
       [...assessmentFacts.quizQuestions, ...assessmentFacts.examQuestions].some(
-        (question) => question.includes('Opus 4.8') && question.includes('Opus 5')
+        (question) => question.includes('Opus 5') && question.includes('Opus 5.5')
       )
     ).toBe(true);
   });
@@ -357,5 +354,49 @@ test.describe('Opus 5 content currency', () => {
     await expect(page.locator('#models')).toBeVisible();
     expect(externalRequests).toEqual([]);
     expect(errors).toEqual([]);
+  });
+
+  test('5.5 pricing tiers, cache multipliers, and Fable retention render from the registry', async ({ page }) => {
+    const facts = await page.evaluate(() => window.MODEL_FACTS);
+    expect(facts.fable.cacheReadMultiplier).toBe(0.025);
+    expect(facts.fable.retentionNote).toContain('30-day');
+    expect(facts.mythos.retentionNote).toContain('30-day');
+    expect(facts.sonnet.priceNote).toBeUndefined();
+    expect(facts.sonnet.standardInputPrice).toBeUndefined();
+    const models = page.locator('#models');
+    await expect(models).toContainText('over 100K');
+    await expect(models).toContainText('0.025x');
+    await expect(page.locator('[data-model-fact="fable.retentionNote"]')).toContainText('Legacy ZDR');
+    const indexHtml = await readFile(new URL('index.html', ROOT), 'utf8');
+    const live = indexHtml.slice(0, indexHtml.indexOf('id="changelog"'));
+    expect(live).not.toContain('intro through Aug 31');
+    expect(live).not.toContain('then $3 / $15');
+  });
+
+  test('API 2026-10-21 guidance replaces sampling parameters in current guidance', async ({ page }) => {
+    const api = page.locator('#api-sdk');
+    await expect(api).toContainText('2026-10-21');
+    await expect(api).toContainText('Authorization');
+    await expect(api).toContainText('Bearer');
+    await expect(api).toContainText('Apache 2.0');
+    await expect(api).toContainText('compactionControl');
+    await expect(api).toContainText('400 error even at default');
+    await expect(page.locator('#prompting')).toContainText('2026-10-21');
+    await expect(page.locator('#evals')).toContainText('rejects with a 400');
+    const indexHtml = await readFile(new URL('index.html', ROOT), 'utf8');
+    expect(indexHtml).not.toContain('anthropic-version</code></td><td><code>2023-06-01');
+  });
+
+  test('Code Mode, Claude Ship, self-hosted sandboxes, and Unified Claude are taught', async ({ page }) => {
+    await expect(page.locator('#cli')).toContainText('CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1');
+    await expect(page.locator('#cli')).toContainText('outside');
+    await expect(page.locator('#slash')).toContainText('/skill-doctor');
+    await expect(page.locator('#slash')).toContainText('plugin eval');
+    await expect(page.locator('#slash')).toContainText('Claude Ship');
+    await expect(page.locator('#managed-agents')).toContainText('allowed_domains');
+    await expect(page.locator('#managed-agents')).toContainText('environment worker');
+    await expect(page.locator('#managed-agents')).toContainText('/mnt/memory/');
+    await expect(page.locator('#webapp')).toContainText('February 1, 2027');
+    await expect(page.locator('#security')).toContainText('Code Mode');
   });
 });

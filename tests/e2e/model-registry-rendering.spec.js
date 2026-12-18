@@ -42,7 +42,7 @@ const runCitations = (indexPath) =>
   );
 
 /** Minimal standalone page carrying only the three registries. */
-const fixture = (facts, sources, benchmarks, verifiedAt = '2026-07-28') =>
+const fixture = (facts, sources, benchmarks, verifiedAt = '2026-12-17') =>
   `<!doctype html><html><body><script>
 var MODEL_FACTS_VERIFIED_AT=${JSON.stringify(verifiedAt)};
 var MODEL_SOURCES=${JSON.stringify(sources)};
@@ -124,15 +124,14 @@ test.describe('model registry rendering', () => {
       await expect(items.nth(i)).toHaveText(exceptions[i]);
     }
 
-    // The count word is derived, so adding a third exception cannot leave
-    // "two exceptions" behind in the prose.
+    // The count word is derived, so the exception count cannot go stale in prose.
     const cell = page.locator('[data-model-fact="opus.featureExceptions"]');
-    await expect(cell).toContainText('two exceptions');
+    await expect(cell).toContainText('three exceptions');
 
-    // The Web Fetch / Web Search distinction is the single most misreadable
-    // fact in this section and must survive rendering.
-    await expect(cell).toContainText('Web Search is a separate tool and remains available');
-    await expect(cell).not.toContainText('Web Search is not available');
+    // The Opus 5.5 exceptions are thinking, forced tool choice, and Priority Tier.
+    await expect(cell).toContainText('Thinking cannot be disabled');
+    await expect(cell).toContainText('Forced tool choice');
+    await expect(cell).toContainText('Priority Tier does not support Opus 5.5');
   });
 
   test('the fast-mode row renders prices and platform exclusions from MODEL_FACTS.opus.fastMode', async ({
@@ -148,12 +147,10 @@ test.describe('model registry rendering', () => {
     await expect(cell).toContainText(fastMode.availableOn);
     await expect(cell).toContainText(fastMode.speedClaim);
 
-    // Every excluded platform is rendered -- including Claude Platform on AWS,
-    // which the hand-written cell silently omitted.
     for (const platform of fastMode.unavailableOn) {
       await expect(cell).toContainText(platform);
     }
-    expect(fastMode.unavailableOn).toContain('Claude Platform on AWS');
+    expect(fastMode.unavailableOn).toContain('Batch API');
   });
 
   test('the verification date is rendered from MODEL_FACTS_VERIFIED_AT without locale-dependent formatting', async ({
@@ -164,7 +161,7 @@ test.describe('model registry rendering', () => {
 
     const stamp = page.locator('[data-model-fact="verifiedAt"]').first();
     await expect(stamp).toHaveCount(1);
-    await expect(stamp).toHaveText('July 28, 2026');
+    await expect(stamp).toHaveText('December 17, 2026');
 
     // A locale-dependent formatter renders differently under a different ICU
     // build or TZ, which would make this assertion machine-specific.
@@ -409,5 +406,38 @@ test.describe('model registry rendering', () => {
     for (const host of SOURCE_ALLOWLIST) {
       expect(checker, `${host} must be in the checker allowlist`).toContain(host);
     }
+  });
+
+  test('Haiku tiered pricing, cache multipliers, and Fable retention render from MODEL_FACTS', async ({ page }) => {
+    const facts = await page.evaluate(() => window.MODEL_FACTS);
+    expect(facts.haiku.id).toBe('claude-haiku-5-5');
+    expect(facts.haiku.inputPrice).toBe(0.1);
+    expect(facts.haiku.overThresholdOutputPrice).toBe(2.5);
+    expect(facts.fable.cacheReadPrice).toBe(0.2);
+    const models = page.locator('#models');
+    await expect(models).toContainText('$0.50 / $2.50 over 100K');
+    await expect(models).toContainText('default effort medium');
+    await expect(models).toContainText('default effort high');
+    await expect(models).toContainText('0.025x');
+    await expect(models).toContainText('$0.20 / MTok');
+    await expect(page.locator('[data-model-fact="fable.retentionNote"]')).toContainText('30-day data retention');
+  });
+
+  test('registry-schema.json rejects an unknown tiered-pricing field name', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'registry-'));
+    const p = join(dir, 'typo.html');
+    await writeFile(
+      p,
+      fixture({ opus: { ...GOOD_FACTS.opus, bogusTier: 1 } }, GOOD_SOURCES, GOOD_BENCH),
+      'utf8'
+    );
+    let failed = false;
+    try {
+      runCitations(p);
+    } catch (err) {
+      failed = true;
+      expect(`${err.stdout ?? ''}${err.stderr ?? ''}`).toContain('bogusTier');
+    }
+    expect(failed, 'check-citations must reject an unknown model field').toBe(true);
   });
 });
