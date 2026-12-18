@@ -1868,6 +1868,10 @@ claude mcp logout github              # sign it back out (--no-browser works ove
           <tr><td>Fable 5.2 availability</td><td data-model-fact="fable.availability"></td></tr>
           <tr><td>Fable 5.2 retention</td><td data-model-fact="fable.retentionNote"></td></tr>
           <tr><td>Fable 5.2 exceptions</td><td data-model-fact="fable.featureExceptions"></td></tr>
+          <tr><td>Fable 5.2 fast mode</td><td data-model-fact="fable.fastMode"></td></tr>
+          <tr><td>Mythos 5.2 fast mode</td><td data-model-fact="mythos.fastMode"></td></tr>
+          <tr><td>Sonnet 5.5 exceptions</td><td data-model-fact="sonnet.featureExceptions"></td></tr>
+          <tr><td>Haiku 5.5 exceptions</td><td data-model-fact="haiku.featureExceptions"></td></tr>
         </tbody>
       </table>
       <p><small>Model specifications and prices verified <span data-model-fact="verifiedAt"></span> against Anthropic's model overview, pricing page, release notes, and Opus 5.5 System Card.</small></p>
@@ -1893,7 +1897,7 @@ model = "claude-opus-5-5"
         <li>Re-run your effort sweep: Opus 5.5 defaults to <code>medium</code> (Opus 5 defaulted to <code>high</code>) and thinks more per turn at the same level, so leave room in <code>max_tokens</code> for thinking.</li>
         <li>Specify concise progress updates or delegation limits if the model's longer narration or broader subagent use does not fit your workflow.</li>
         <li>Remove any forced <code>tool_choice</code> (<code>any</code>/<code>tool</code>) and any <code>thinking: disabled</code> or manual budget — both return 400 on Opus 5.5. Replace them with <code>auto</code> plus strict tool use and an explicit instruction.</li>
-        <li>Check your API service tier: <strong>Priority Tier does not support Opus 5.5</strong>. Plan capacity separately if you hold a Priority Tier commitment; this does <em>not</em> limit ordinary Opus 5.5 availability on the API or the cloud platforms.</li>
+        <li>Check your API service tier: <strong>Priority Tier does not support Opus 5.5</strong>. Plan capacity separately if you hold a Priority Tier commitment; this does <em>not</em> limit ordinary Opus 5.5 availability on the API or the cloud platforms. Priority Tier is now Legacy (existing commitments only, no longer available for purchase) and unsupported across the 5.x models, including Haiku 5.5.</li>
       </ol>
 
       <h3>Choose by workload, not by rank</h3>
@@ -1960,7 +1964,7 @@ model = "claude-opus-5-5"
       <div class="grid">
         <div class="card"><h4>Near-Opus coding</h4><p>The biggest gains are in coding and agentic tasks — Sonnet 5 at <code>medium</code> effort is roughly comparable to Sonnet 4.6 at <code>high</code>, and it's the first Sonnet with the <code>xhigh</code> effort level for the hardest work.</p></div>
         <div class="card"><h4>Standard pricing</h4><p>Sonnet 5.5 is <b>$2 / $10</b> per MTok standard (cache reads 0.05x = $0.10; Batch $1 / $5). The earlier Sonnet 5 introductory $2 / $10 price became standard and the scheduled rise to $3 / $15 was cancelled. 1M context, 128K max output.</p></div>
-        <div class="card"><h4>Thinking cannot be disabled</h4><p>Adaptive thinking is on by default (default effort <code>high</code>). <code>thinking: disabled</code> returns a 400 on Sonnet 5.5; use <code>between_tools</code> at <code>high</code> or below for the lowest setting. Forced tool choice also returns 400.</p></div>
+        <div class="card"><h4>Thinking cannot be disabled</h4><p>Adaptive thinking is on by default (default effort <code>high</code>). <code>thinking: disabled</code> returns a 400 on Sonnet 5.5; use <code>between_tools</code> (accepted at <code>low</code>, <code>medium</code>, and <code>high</code> effort; 400 at <code>xhigh</code>/<code>max</code>) for the lowest setting. Forced tool choice also returns 400.</p></div>
       </div>
 
       <p>Source: <a href="https://www.anthropic.com/news/claude-fable-5-mythos-5" target="_blank" rel="noopener">anthropic.com/news/claude-fable-5-mythos-5</a></p>
@@ -2360,13 +2364,14 @@ export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code></pre>
 
 <table><thead><tr><th>Header</th><th>Value</th></tr></thead><tbody><tr><td><code>Authorization</code></td><td><code>Bearer &lt;your API key&gt;</code> (the SDKs and CLI send it this way; one credential per client)</td></tr><tr><td><code>anthropic-version</code></td><td><code>2026-10-21</code></td></tr><tr><td><code>content-type</code></td><td><code>application/json</code></td></tr></tbody></table>
 
-<div class="cal warn"><strong>API version 2026-10-21 breaking changes:</strong> sending <code>temperature</code>, <code>top_p</code>, or <code>top_k</code> returns a 400 error even at default values — omit sampling parameters and steer with prompting and <code>effort</code>. A <code>document</code> block placed directly in an assistant message returns 400, as does non-empty <code>citations</code> on text blocks in user messages. Admin API <code>workspace_id</code> is removed — read <code>scope</code> instead. Current SDK majors (Python 2.0.0, TypeScript 1.0.0, Go 2.0.0 with the <code>/v2</code> import path, Java 3.0.0, C# 13.0.0, PHP 1.0.0, Ruby 2.0.0, <code>ant</code> CLI 2.0.0) default to this version, are Apache 2.0 licensed, and removed client-side <code>compactionControl</code> in favour of server-side compaction. Proxy gotcha: gateways that read or set <code>X-Api-Key</code> must now read <code>Authorization: Bearer</code>.</div>
+<div class="cal warn"><strong>API version 2026-10-21 breaking changes:</strong> sending <code>temperature</code>, <code>top_p</code>, or <code>top_k</code> returns a 400 error even at default values — omit sampling parameters and steer with prompting and <code>effort</code>. A <code>document</code> block placed directly in an assistant message returns 400, as does non-empty <code>citations</code> on text blocks in user messages. Admin API <code>workspace_id</code> is removed — read <code>scope</code> instead. Current SDK majors (Python 2.0.0, TypeScript 1.0.0, Go 2.0.0 with the <code>/v2</code> import path, Java 3.0.0, C# 13.0.0, PHP 1.0.0, Ruby 2.0.0, <code>ant</code> CLI 2.0.0) default to this version, are Apache 2.0 licensed, and removed client-side <code>compactionControl</code> in favour of server-side compaction. Proxy gotcha: gateways that read or set <code>X-Api-Key</code> must now read <code>Authorization: Bearer</code>. Priority Tier is now Legacy (existing commitments only, no longer available for purchase) and unsupported on the 5.x models. With customer-managed encryption keys, structured outputs are not available on Fable/Mythos 5.2 — keep <code>tool_choice: auto</code> and validate the shape in code.</div>
 
 <h4>Current models &amp; list pricing</h4>
 
 <table><thead><tr><th>Model ID</th><th>Context</th><th>Max output</th><th>$/MTok (in / out)</th></tr></thead><tbody><tr><td><code>claude-fable-5-2</code></td><td>1M</td><td>128K</td><td>$8 / $40</td></tr><tr><td><code>claude-opus-5-5</code></td><td>1M</td><td>128K</td><td>$4 / $20</td></tr><tr><td><code>claude-sonnet-5-5</code></td><td>1M</td><td>128K</td><td>$2 / $10</td></tr><tr><td><code>claude-haiku-5-5</code></td><td>1M</td><td>128K</td><td>from $0.10 / $0.50, tiered</td></tr></tbody></table>
 <p><small>API prices verified December 17, 2026. Haiku 5.5 rises to $0.50 / $2.50 for prompts over 100,000 tokens.</small></p>
 
+<p>The Models API reports each model's line and capabilities programmatically: read <code>line</code> instead of inferring the family from the id, and check <code>capabilities.thinking.types.disabled.supported</code> and <code>capabilities.thinking.types.between_tools.supported</code> before sending either setting — Sonnet 5.5 reports <code>between_tools</code> supported and <code>disabled</code> not supported.</p>
 <div class="cal info">Batch API is 50% off. Cache reads cost 0.025x base input on Fable/Mythos 5.2, 0.05x on Opus/Sonnet 5.5, and 0.1x on other models. Route cheap work to Haiku, hard reasoning to Opus.</div>
 
 <div class="cal warn">Retirements (Anthropic-operated platforms): Sonnet 4.5 retired November 30, 2026 (replacement: Sonnet 5.5); Opus 4.5 is scheduled to retire January 22, 2027 (replacement: Opus 5.5). For new integrations, start with Opus 5.5 and verify lifecycle dates in the model-deprecations page.</div>
@@ -2710,7 +2715,7 @@ client.beta.sessions.events.send(
     only these hosts) or <code>blocked_domains</code> (it can never reach these) on the
     <code>web_search</code> and <code>web_fetch</code> entries of the agent toolset. The tools run on
     Anthropic's servers, not in the sandbox, so unrestricted networking and self-hosted environments
-    do not limit them — the domain lists are the limit.</p>
+    do not limit them — the domain lists are the limit. In a multiagent session every applicable list is enforced together: <code>allowed_domains</code> intersect (a host must be covered by every list — the session agent's, any calling agent's, and the subagent's own), while <code>blocked_domains</code> add together, so a listed agent can narrow what a tool reaches but never widen it.</p>
 
     <h3>Versioning: agents yes, environments no</h3>
     <p>Agents are <strong>versioned</strong> resources. Passing the agent ID as a string starts the
@@ -2847,8 +2852,7 @@ support <code>github_repository</code> resources at all.</div>
 array (capped at <b data-ma-fact="skillsCap"></b> per session, deduplicated across every
 agent in the session) and with skills from other mounted repositories &mdash; a name collision
 is fine, each is announced with its own path. Creating a custom skill directly with the Skills
-API needs its own beta header, <code data-ma-fact="skillsBetaHeader"></code>, not the general
-Managed Agents one; the CLI and SDKs send it automatically.</p>
+API needs no beta header — the Skills API is out of beta (<code data-ma-fact="skillsBetaHeader"></code>); the legacy <code>skills-2025-10-02</code> header is optional and requests sending it keep working. Use <code>client.skills</code> in current SDKs.</p>
 
 <h3>Capping a session's spend</h3>
 <p>An optional <code>budget</code> field on session creation is a hard dollar ceiling, checked
@@ -2905,8 +2909,8 @@ time; a single <code>2xx</code> resets that failure window.</p>
 <p><strong>Vaults</strong> hold per-end-user credentials, referenced at session creation with
 a <code>vault_ids</code> array; they are <strong>workspace-scoped</strong>, so any API key for
 the same workspace can reference them. Two categories exist: <code
-data-ma-fact="vaultCredentialTypes"></code> &mdash; the first two are MCP credentials, keyed
-by <code>mcp_server_url</code> and auto-injected on connect; the third is an
+data-ma-fact="vaultCredentialTypes"></code> &mdash; the first three are MCP credentials, keyed
+by <code>mcp_server_url</code> and auto-injected on connect (<code>wag</code> stores no token; the agent calls the server as itself); the fourth is an
 environment-variable credential, keyed by <code>secret_name</code>, stored as an opaque
 sandbox placeholder and substituted with the real secret at egress, so the agent never sees
 the value (a client that signs a request from the secret, e.g. AWS SigV4, will fail).
@@ -3298,7 +3302,7 @@ claude --version   # verify your client supports the current fast-mode tiers</co
 <table>
 <thead><tr><th>Model</th><th>Fast-mode price (in / out per MTok)</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td>Opus 5.5</td><td>$8 / $40</td><td>Claude API; Google Cloud (Anthropic managed); Foundry Azure-hosted</td></tr>
+<tr><td>Opus 5.5</td><td>$8 / $40</td><td>Claude API; Google Cloud (Anthropic managed); Foundry Azure-hosted; Managed Agents; Claude Code (usage credits)</td></tr>
 <tr><td>Fable 5.2</td><td>$16 / $80</td><td>Claude API; Google Cloud (both managed variants); Foundry Anthropic-hosted</td></tr>
 <tr><td>Mythos 5.2</td><td>$16 / $80</td><td>Verified organizations; see fast-mode availability table</td></tr>
 
@@ -3308,7 +3312,7 @@ claude --version   # verify your client supports the current fast-mode tiers</co
 
 <div class="cal tip">Reach for it during <b>interactive, latency-sensitive work</b>: rapid iteration, live debugging, a tight deadline. Toggle it back off for batch or background jobs where cost matters more than the wait.</div>
 
-<div class="cal warn">Fast mode is <b>not available with the Batch API</b>, and its platform list differs by model (see the table above) — but <b>that restriction is on fast mode, not on the models themselves</b>, which run normally on their supported platforms. Historical note: on Opus 5, fast mode was a research preview at $10 / $50.</div>
+<div class="cal warn">Fast mode is <b>not available with the Batch API</b>, and its platform list differs by model (see the table above) — but <b>that restriction is on fast mode, not on the models themselves</b>, which run normally on their supported platforms. In Claude Code specifically, <code>/fast</code> is not available on Amazon Bedrock, Microsoft Foundry, or Claude Platform on AWS. Historical note: on Opus 5, fast mode was a research preview at $10 / $50.</div>
 
 <h4>Trim CLAUDE.md ruthlessly</h4>
 
@@ -6499,7 +6503,7 @@ Current diff:
 /* Volatile model facts: update this registry first, then run the currency tests. */
 var MODEL_FACTS_VERIFIED_AT='2026-12-17';
 var MODEL_SOURCES={
-  modelsOverview:{label:'Models overview',url:'https://platform.claude.com/docs/en/about-claude/models/overview'},
+  modelsOverview:{label:'Models overview',url:'https://platform.claude.com/docs/en/models/overview'},
   pricing:{label:'Claude Platform pricing',url:'https://platform.claude.com/docs/en/about-claude/pricing'},
   modelDeprecations:{label:'Model deprecations and retirements',url:'https://platform.claude.com/docs/en/about-claude/model-deprecations'},
   thinkingDocs:{label:'Thinking (adaptive, forced tool use)',url:'https://platform.claude.com/docs/en/build-with-claude/thinking'},
@@ -6514,6 +6518,7 @@ var MODEL_SOURCES={
   prompting:{label:'Prompting Claude Opus 5.5',url:'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5'},
   opusSystemCard:{label:'Claude Opus 5.5 System Card',url:'https://www.anthropic.com/claude-opus-5-5-system-card'},
   sonnet55Launch:{label:'Claude Sonnet 5.5 announcement',url:'https://www.anthropic.com/claude-sonnet-5-5'},
+  sonnet55Migration:{label:'Claude Sonnet 5.5 migration guide',url:'https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide'},
   haiku55Launch:{label:'Claude Haiku 5.5 announcement',url:'https://www.anthropic.com/claude-haiku-5-5'},
   fastMode:{label:'Fast mode',url:'https://platform.claude.com/docs/en/build-with-claude/fast-mode'},
   fastModeClaudeCode:{label:'Fast mode in Claude Code',url:'https://code.claude.com/docs/en/fast-mode'},
@@ -6544,9 +6549,9 @@ var MODEL_FACTS={
     thinking:'Adaptive (always on)',defaultEffort:'high',reliableKnowledgeCutoff:'Jun 2026',trainingDataCutoff:'Jun 2026',
     availability:'Claude API, Amazon Bedrock (bedrock-runtime), Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed and Google managed), and Microsoft Foundry',
     retentionNote:'Requires 30-day data retention; not available under Legacy ZDR unless expressly authorized by Anthropic',
-    featureExceptions:['Forced tool choice (tool_choice any/tool) returns a 400 error','Priority Tier does not support Fable 5.2'],
-    featureExceptionsNote:'Use tool_choice auto with strict tool use or structured outputs instead.',
-    fastMode:{inputPrice:16,outputPrice:80,availableOn:'Claude API (first-party) and Claude Models on Google Cloud (Anthropic managed and Google managed) and Microsoft Foundry (Anthropic-hosted deployments)',unavailableOn:['Batch API'],speedClaim:'Anthropic-reported up to 2.5x higher output tokens per second; throughput, not time-to-first-token, and not a latency SLA'},
+    featureExceptions:['Thinking cannot be disabled; disabled or manual budgets return a 400 error','Forced tool choice (tool_choice any/tool) returns a 400 error','Priority Tier does not support Fable 5.2'],
+    featureExceptionsNote:'Use tool_choice auto with strict tool use or structured outputs instead. Priority Tier is now Legacy: existing commitments only, no longer available for purchase.',
+    fastMode:{inputPrice:16,outputPrice:80,availableOn:'Claude API (first-party) and Claude Models on Google Cloud (Anthropic managed and Google managed) and Microsoft Foundry (Anthropic-hosted deployments)',unavailableOn:['Batch API','Priority Tier','Managed Agents','Amazon Bedrock','Claude Platform on AWS'],speedClaim:'Anthropic-reported up to 2.5x higher output tokens per second; throughput, not time-to-first-token, and not a latency SLA'},
     sources:['fable52Launch','fable52Overview','fable52Migration','modelsOverview','pricing','thinkingDocs','serviceTiers','fastMode','batchProcessing'],
     use:'Demanding reasoning, long-horizon agentic work, and multihour agent sessions when premium cost is justified'
   },
@@ -6559,8 +6564,8 @@ var MODEL_FACTS={
     availabilityNote:'Opus 5 remains available as a prior generation',
     retentionNote:'No Fable-class 30-day retention requirement is stated for Opus 5.5; check the migration guide for your platform',
     featureExceptions:['Thinking cannot be disabled; disabled or manual budgets return a 400 error','Forced tool choice (tool_choice any/tool) returns a 400 error','Priority Tier does not support Opus 5.5'],
-    featureExceptionsNote:'Control thinking depth with effort, and use auto with strict tool use or structured outputs instead of forcing a tool.',
-    fastMode:{inputPrice:8,outputPrice:40,availableOn:'Claude API (first-party), Claude Models on Google Cloud (Anthropic managed), and Microsoft Foundry deployments hosted on Azure',unavailableOn:['Batch API'],speedClaim:'Anthropic-reported up to 2.5x higher output tokens per second; throughput, not time-to-first-token, and not a latency SLA'},
+    featureExceptionsNote:'Control thinking depth with effort, and use auto with strict tool use or structured outputs instead of forcing a tool. Priority Tier is now Legacy: existing commitments only, no longer available for purchase.',
+    fastMode:{inputPrice:8,outputPrice:40,availableOn:'Claude API (first-party), Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry deployments hosted on Azure (claude-opus-5-5-fast deployment, without speed), Managed Agents, and Claude Code via usage credits (Pro/Max/Ultra/Team/Enterprise and Console)',unavailableOn:['Batch API','Priority Tier','Amazon Bedrock','Claude Platform on AWS','Google Cloud (Google managed)'],speedClaim:'Anthropic-reported up to 2.5x higher output tokens per second; throughput, not time-to-first-token, and not a latency SLA'},
     sources:['opus55Launch','modelsOverview','opus55WhatsNew','migration','prompting','serviceTiers','fastMode','fastModeClaudeCode','batchProcessing','pricing','releaseNotes','opusSystemCard','modelDeprecations','thinkingDocs','apiMigration2026'],
     use:'Start here for most work: complex coding, large refactors, deep analysis, vision-heavy and long-horizon work'
   },
@@ -6571,7 +6576,9 @@ var MODEL_FACTS={
     context:'1M tokens',maxOutput:'128K tokens',
     thinking:'Adaptive',defaultEffort:'high',reliableKnowledgeCutoff:'Jun 2026',trainingDataCutoff:'Jun 2026',
     availability:'Claude plans, Claude Code, Claude API, and supported cloud platforms',
-    sources:['sonnet55Launch','modelsOverview','pricing','thinkingDocs','batchProcessing','modelDeprecations'],
+    featureExceptions:['thinking: {"type": "disabled"} returns a 400 error; use between_tools at low, medium, or high effort (400 at xhigh/max) to turn off up-front thinking','Forced tool choice (tool_choice any/tool) returns a 400 error','Legacy Priority Tier does not support Sonnet 5.5'],
+    featureExceptionsNote:'Use between_tools for the lowest thinking setting, auto with strict tool use instead of forcing a tool. Priority Tier is now Legacy: existing commitments only, no longer available for purchase, and unsupported across the 5.x models.',
+    sources:['sonnet55Launch','sonnet55Migration','modelsOverview','pricing','thinkingDocs','batchProcessing','modelDeprecations'],
     use:'Well-scoped production coding, analysis, content, and agentic tool use'
   },
   haiku:{
@@ -6580,6 +6587,8 @@ var MODEL_FACTS={
     speed:'Fastest',inputPrice:0.1,outputPrice:0.5,cacheReadMultiplier:0.1,cacheReadPrice:0.01,batchInputPrice:0.05,batchOutputPrice:0.25,tierThresholdTokens:100000,overThresholdInputPrice:0.5,overThresholdOutputPrice:2.5,context:'1M tokens',maxOutput:'128K tokens',
     thinking:'Adaptive',defaultEffort:'medium',reliableKnowledgeCutoff:'Jun 2026',trainingDataCutoff:'Jun 2026',
     availability:'Claude API and supported cloud platforms',
+    featureExceptions:['Legacy Priority Tier does not support Haiku 5.5'],
+    featureExceptionsNote:'Priority Tier is now Legacy: existing commitments only, no longer available for purchase, and unsupported across the 5.x models.',
     sources:['haiku55Launch','modelsOverview','pricing','thinkingDocs','batchProcessing'],
     use:'Real-time, high-volume classification, extraction, routing, and cost-sensitive subagent tasks'
   },
@@ -6590,9 +6599,9 @@ var MODEL_FACTS={
     thinking:'Adaptive (always on)',defaultEffort:'high',reliableKnowledgeCutoff:'Jun 2026',trainingDataCutoff:'Jun 2026',
     availability:'Only to organizations verified through Anthropic verification programs such as the Cyber Verification Program',
     retentionNote:'Requires 30-day data retention; not available under Legacy ZDR unless expressly authorized by Anthropic',
-    featureExceptions:['Forced tool choice (tool_choice any/tool) returns a 400 error','Priority Tier does not support Mythos 5.2'],
-    featureExceptionsNote:'Use tool_choice auto with strict tool use or structured outputs instead.',
-    fastMode:{inputPrice:16,outputPrice:80,availableOn:'Claude API (first-party) and the cloud platforms listed for Fable 5.2 fast mode',unavailableOn:['Batch API'],speedClaim:'Anthropic-reported up to 2.5x higher output tokens per second; throughput, not time-to-first-token, and not a latency SLA'},
+    featureExceptions:['Thinking cannot be disabled; disabled or manual budgets return a 400 error','Forced tool choice (tool_choice any/tool) returns a 400 error','Priority Tier does not support Mythos 5.2'],
+    featureExceptionsNote:'Use tool_choice auto with strict tool use or structured outputs instead. Priority Tier is now Legacy: existing commitments only, no longer available for purchase.',
+    fastMode:{inputPrice:16,outputPrice:80,availableOn:'Claude API (first-party) and the cloud platforms listed for Fable 5.2 fast mode',unavailableOn:['Batch API','Priority Tier','Managed Agents','Amazon Bedrock','Claude Platform on AWS'],speedClaim:'Anthropic-reported up to 2.5x higher output tokens per second; throughput, not time-to-first-token, and not a latency SLA'},
     sources:['mythos52Overview','fable52Launch','fable52Migration','modelsOverview','pricing','thinkingDocs','serviceTiers','fastMode','batchProcessing'],
     use:'Verified organizations only, for the same demanding work as Fable 5.2; not normal general-purpose routing'
   }
@@ -6603,13 +6612,13 @@ var MANAGED_AGENT_FACTS={
   memoryBetaHeader:{label:'Beta header (memory store)',value:'agent-memory-2026-07-22',note:'The one exception \u2014 memory store endpoints take this instead',provenance:'Anthropic-documented',source:'managedAgentsSessions'},
   environmentConfigType:{label:'Cloud environment config type',value:'cloud',note:'The value used throughout the primary docs, in every language example',provenance:'Anthropic-documented',source:'managedAgentsEnvironments'},
   parentThreadField:{label:'Parent-thread field (delegation attribution)',value:'parent_thread_id',note:'Null identifies the primary thread; any other value identifies a worker thread delegated by it',provenance:'Anthropic-documented',source:'managedAgentsMultiagent'},
-  multiagentRosterCap:{label:'Max unique agents in a coordinator roster',value:'20',note:'multiagent.agents; the coordinator can still call multiple copies of each',provenance:'Anthropic-documented',source:'managedAgentsMultiagent'},
-  threadCap:{label:'Max concurrent session threads',value:'25',note:'Advisor consultation threads are exempt from this limit',provenance:'Anthropic-documented',source:'managedAgentsMultiagent'},
+  multiagentRosterCap:{label:'Max unique agents in a coordinator roster',value:'20',note:'subagents.predefined_agents; workflows.predefined_agents has its own separate 20-agent cap; inline agents are enabled by default under multiagent_20261001',provenance:'Anthropic-documented',source:'managedAgentsMultiagent'},
+  threadCap:{label:'Max concurrent session threads',value:'25',note:'A session can have at most 25 child threads; advisor consultation threads and workflow run threads are exempt',provenance:'Anthropic-documented',source:'managedAgentsMultiagent'},
   sessionBudgetType:{label:'Budget object type field',value:'limit',note:'The only value the field ever takes',provenance:'Anthropic-documented',source:'managedAgentsBudgets'},
-  skillsBetaHeader:{label:'Beta header (create a custom skill via the API)',value:'skills-2025-10-02',note:'Different from managed-agents-2026-04-01; the CLI and SDKs send it automatically',provenance:'Anthropic-documented',source:'managedAgentsSkills'},
+  skillsBetaHeader:{label:'Skills API beta header',value:'none required (Skills API is GA)',note:'skills-2025-10-02 is legacy and optional: requests sending it keep working, but new integrations should omit it and use client.skills',provenance:'Anthropic-documented',source:'managedAgentsSkills'},
   skillsCap:{label:'Max skills per session',value:'500',note:'Deduplicated across every agent in the session',provenance:'Anthropic-documented',source:'managedAgentsSkills'},
   webhookMaxRetries:{label:'Max webhook delivery attempts',value:'3',note:'Jittered exponential backoff between 5 and 120 seconds; the event is dropped after the last attempt',provenance:'Anthropic-documented',source:'managedAgentsWebhooks'},
-  vaultCredentialTypes:{label:'Vault credential types',value:'mcp_oauth, static_bearer, environment_variable',note:'The first two are MCP credentials; the third is an environment-variable credential',provenance:'Anthropic-documented',source:'managedAgentsVaults'},
+  vaultCredentialTypes:{label:'Vault credential types',value:'mcp_oauth, static_bearer, wag, environment_variable',note:'The first three are MCP credentials (wag stores no token; the agent calls as itself); the last is an environment-variable credential',provenance:'Anthropic-documented',source:'managedAgentsVaults'},
   sessionStatuses:{label:'Session status values',value:'idle, running, rescheduling, terminated',note:'A session that finishes work goes idle, not terminated',provenance:'Anthropic-documented',source:'managedAgentsSessionOps'},
   selfHostedSandboxWorker:{label:'Self-hosted sandbox worker',value:'Environment worker',note:'A self_hosted environment is a work queue; your environment worker claims sessions and runs tool calls on infrastructure you control',provenance:'Anthropic-documented',source:'managedAgentsSelfHosted'},
   webToolDomainFiltering:{label:'Web tool domain filtering',value:'allowed_domains / blocked_domains',note:'Set on web_search and web_fetch toolset configs; those tools run on Anthropic servers, not in the sandbox',provenance:'Anthropic-documented',source:'managedAgentsWebRestrictions'}
@@ -6624,9 +6633,9 @@ var WORKFLOW_FACTS={
 var MODEL_ORDER=['haiku','sonnet','opus','fable'];
 var MODEL_ALL_ORDER=['haiku','sonnet','opus','fable','mythos'];
 var BENCHMARK_EVIDENCE={
-  opus55Launch:{label:'Terminal-Bench 4.0',measures:'Complex multi-step professional tasks inside a command-line interface',result:'Opus 5.5 at xhigh effort matches GPT-6 Astra (high effort, OpenAI-reported) at about 40% of the cost; at default effort it beats Opus 5 at max effort for about a fifth of the cost.',provenance:'Anthropic-reported',limitation:'Standard error is plus/minus 2.6 points for Opus 5.5; Anthropic reproduces the Opus 5 public leaderboard score within noise, and safeguard interventions affect some tasks.'},
-  cursorBench:{label:'CursorBench 4.0',measures:'Ambiguous, multi-file tasks drawn from real Cursor sessions',result:'Opus 5.5 scores 52.5% at default (medium) effort, ahead of Fable 5.1 at max (51.8%) and Opus 5 at max (46.6%) in the same Anthropic-reported run.',provenance:'Anthropic-reported',limitation:'Scores are Anthropic-reported from the CursorBench harness; cost and score vary with effort, model price date, and scaffold.'},
-  automationBench:{label:'AutomationBench',measures:'Strict end-to-end completion of multi-app business workflows (Zapier)',result:'Zapier reports Opus 5.5 outscores Opus 5 and GPT-5.6 Sol at every effort level in its early-access evaluation.',provenance:'Zapier-reported',limitation:'Zapier ran these without fallback models, so safeguard interventions counted as failures and lowered the score versus production practice.'},
+  opus55Launch:{label:'Terminal-Bench 4.0',measures:'Complex multi-step professional tasks inside a command-line interface',result:'Terminal-Bench 4.0: Opus 5.5 scores 66.4% at xhigh effort vs GPT-6 Astra 57.9% (high, OpenAI-reported), Fable 5.1 55.8%, and Opus 5 52.3% (public leaderboard 51.8%). On the accuracy-vs-cost curve, Opus 5.5 matches GPT-6 Astra at about 40% of the cost per attempt and beats Opus 5 (max) at default effort for about a fifth of the cost.',provenance:'Anthropic-reported',limitation:'Standard error is plus/minus 2.6 points for Opus 5.5; Anthropic reproduces the Opus 5 public leaderboard score within noise, and safeguard interventions affect some tasks.'},
+  cursorBench:{label:'CursorBench 4.0',measures:'Ambiguous, multi-file tasks drawn from real Cursor sessions',result:'Opus 5.5 scores 57.8% at max effort and 52.5% at default (medium) effort, ahead of Fable 5.1 at max (51.8%) and Opus 5 at max (46.6%) in the same Anthropic-reported run.',provenance:'Anthropic-reported',limitation:'Scores are Anthropic-reported from the CursorBench harness; cost and score vary with effort, model price date, and scaffold.'},
+  automationBench:{label:'AutomationBench',measures:'Strict end-to-end completion of multi-app business workflows (Zapier)',result:'Zapier reports Opus 5.5 at 40.0% without fallbacks (vs Opus 5 26.9% and GPT-5.6 Sol 28.8% in the same run; GPT-6 Astra scores 41.4% on Zapier public leaderboard).',provenance:'Zapier-reported',limitation:'Zapier ran these without fallback models, so safeguard interventions counted as failures and lowered the score versus production practice.'},
   arcAgi:{label:'ARC-AGI-3',measures:'Interactive novel-problem solving and action efficiency',exactScore:30.16,roundedScore:30.2,effort:'High',resultTemplate:'Historical Opus 5 at {effort} effort: {rounded} rounded, which is {exact} exact in ARC Prize\u2019s verified-score table. Same single result, two representations.',result:'Historical: Opus 5 scored 30.16% on ARC-AGI-3 at High effort, which ARC Prize rounds to 30.2% in its page headline.',provenance:'ARC Prize-verified',limitation:'Historical Opus 5 result, evaluated only at High effort because of the short testing window; public-demo environments are a narrow slice of reasoning.'}
 };
 function money(n){return '$'+Number(n).toFixed(n%1?2:0);}
@@ -6707,7 +6716,7 @@ function modelRows(kind){
     if(kind==='summary')return '<tr><td>'+m.shortName+'</td><td>'+m.use+'</td><td>'+m.speed+'</td><td>'+basePrice(m)+'</td></tr>';
     if(kind==='comparison')return '<tr><td>'+m.shortName+'</td><td><code>'+m.id+'</code></td><td>'+m.speed+'</td><td>'+basePrice(m)+'</td><td>'+m.context+'</td><td>'+m.maxOutput+'</td><td>'+m.thinking+(m.defaultEffort?'; default effort '+m.defaultEffort:'')+'</td></tr>';
     if(kind==='cost')return '<tr><td>'+m.shortName+'</td><td>'+basePrice(m)+'</td><td>'+m.speed+'</td><td>'+m.use+'</td></tr>';
-    if(kind==='cache')return '<tr><td>'+m.shortName+'</td><td>'+money(m.cacheReadPrice)+' / MTok ('+m.cacheReadMultiplier+'x)</td><td>'+money(m.batchInputPrice)+' / '+money(m.batchOutputPrice)+(m.overThresholdInputPrice?'; over 100K '+money(m.overThresholdInputPrice/2)+' / '+money(m.overThresholdOutputPrice/2):'')+'</td></tr>';
+    if(kind==='cache')return '<tr><td>'+m.shortName+'</td><td>'+money(m.cacheReadPrice)+' / MTok ('+m.cacheReadMultiplier+'x)</td><td>'+money(m.batchInputPrice)+' / '+money(m.batchOutputPrice)+(m.overThresholdInputPrice?'; over 100K batch '+money(m.overThresholdInputPrice/2)+' / '+money(m.overThresholdOutputPrice/2)+' and cache read '+money(m.cacheReadPrice*m.overThresholdInputPrice/m.inputPrice)+' / MTok':'')+'</td></tr>';
     if(kind==='picker')return '<tr><td>'+m.shortName+'</td><td>'+basePrice(m)+'</td><td>'+m.context+'</td><td>'+m.use+'</td></tr>';
     return '';
   }).join('');
